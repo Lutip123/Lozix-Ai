@@ -1,33 +1,52 @@
-LOZIX AI - CARA INSTALL & CATATAN VERSI REVISI
+LOZIX AI — REVISI API, MULTIMODAL, EDIT/GENERATE GAMBAR & FILE
 
-PC/LAPTOP (butuh Python)
+INSTALASI
 1. Extract ZIP ke satu folder.
-2. Windows: klik dua kali jalankan-server.bat. Mac/Linux: jalankan sh jalankan-server.sh.
-3. Buka alamat lokal yang muncul (default http://localhost:5500).
-4. Di Chrome/Edge klik tombol "Install App" atau ikon install di address bar.
+2. Windows: klik dua kali jalankan-server.bat. Mac/Linux: sh jalankan-server.sh.
+3. Buka http://localhost:5500 di Chrome/Edge. Jangan membuka index.html langsung dengan file://.
+4. Masukkan Gemini API Key di Setelan, klik “Tes koneksi API”, lalu Simpan.
 
-HP (perlu link HTTPS)
-1. Upload seluruh isi folder Lozix-AI-App ke hosting HTTPS, misalnya Netlify Drop atau GitHub Pages.
-2. Buka link HTTPS di HP.
-3. Android (Chrome): menu titik tiga > Install app / Tambahkan ke layar utama.
-4. iPhone (Safari): Bagikan > Tambah ke Layar Utama.
+API KEY / DIAGNOSIS
+- Buat key di https://aistudio.google.com/app/apikey.
+- Tombol “Tes koneksi API” menguji panggilan teks ke gemini-3.5-flash-lite. Status berhasil berarti key dapat mencapai model teks tersebut; akses model lain dan model gambar bisa tetap berbeda.
+- HTTP 400: periksa format request atau fitur/model yang tidak mendukung parameter tersebut. Detail asli ditampilkan.
+- HTTP 401: key tidak valid, sudah dicabut, atau autentikasinya tidak cocok.
+- HTTP 403: periksa pembatasan API key, Generative Language API, akses project, dan billing/izin model.
+- HTTP 404: model atau endpoint tidak tersedia bagi key/proyek tersebut.
+- HTTP 429: kuota/rate limit/billing/tier.
+- “Failed to fetch”: periksa internet, ekstensi browser, DNS, atau HTTP referrer restriction. Untuk tes lokal, izinkan `http://localhost:5500/*` dan `http://127.0.0.1:5500/*` pada pembatasan HTTP referrer key.
+- Kode mempertahankan pesan error HTTP asli; kegagalan tidak lagi tertimpa referensi variabel JavaScript yang salah.
+- Jika model premium mengembalikan 403 permission_denied, Lozix tetap mencoba tier fallback. Error autentikasi key/referrer global akan menghentikan percobaan.
+- File upload menggunakan field displayName yang benar. Chat multi-turn menggunakan tingkat berpikir LOW atau lebih tinggi, bukan MINIMAL.
+- API Key disimpan lokal di localStorage browser dan dipanggil langsung dari browser. Jangan kirim atau bagikan API Key ke orang lain.
 
-PERUBAHAN VERSI INI
-- Animasi matrix/hacker saat aplikasi masuk dan transisi simpan sesi ketika aplikasi ditinggalkan.
-- Chat lebih luwes: pesan asisten tampil seperti percakapan, bukan kotak bubble kaku; pesan pengguna tetap bubble.
-- Sesi dilanjutkan jika aplikasi dibuka kembali dalam waktu maksimal 60 detik.
-- Jika jeda lebih dari 60 detik, Lozix otomatis membuat percakapan baru. Percakapan lama tetap ada di Riwayat Chat.
-- AI selalu diberi konteks bahwa pencipta Lozix adalah Lutfi Ahmad (lutip), dan pasangan/pacarnya bernama Fatia Eva.
-- Ikon PNG untuk PWA/Apple Touch dibuat dari aset WEBP yang dikirim agar jalur manifest dan aplikasi cocok.
+MODEL CHAT
+- Auto memilih model berdasarkan kompleksitas tugas.
+- Flash-Lite untuk tugas cepat; Helium untuk tugas sehari-hari; Neon untuk coding/analisis lebih kompleks; Lozix Ultimate Doom memprioritaskan tier penalaran tertinggi.
+- Beberapa tier/model memerlukan billing atau akses yang sesuai. Fallback mencoba model di bawahnya bila suatu model tidak tersedia.
+
+FOTO / GAMBAR
+- Lampirkan foto lalu tulis “edit foto ini ...” untuk mengeditnya.
+- Tulis “buat gambar ...” tanpa lampiran untuk membuat gambar baru dari imajinasi pengguna.
+- Gambar referensi dikirim langsung sebagai data gambar ke Gemini Interactions API. Endpoint memakai /v1beta/interactions dan header Api-Revision.
+- Urutan model gambar: Gemini Nano Banana 3, Nano Banana 2.1, lalu Gemini 3.1 Flash Image.
+- Hasil gambar disimpan lokal di IndexedDB dan memiliki tombol “Unduh gambar”.
+- Model gambar dapat memerlukan billing/akses berbayar terpisah dari model teks. Tes API teks tidak menjamin akses gambar.
+- Foto untuk edit dikompres di browser bila format/ukuran membutuhkan. Total bahan foto sekitar 13 MB per permintaan.
+
+LAMPIRAN / FILE
+- Analisis langsung: PDF, foto (PNG/JPG/WEBP), video, audio, teks, Markdown, CSV, JSON, dan file kode yang dikenali.
+- DOC/DOCX, PPT/PPTX, ODT/ODS, XLS/XLSX tidak didukung sebagai input langsung pada alur Gemini API ini. Konversi Word/PowerPoint ke PDF dan ekspor spreadsheet ke CSV sebelum mengunggah.
+- Pengguna dapat meminta Lozix membaca lampiran, meringkas, menjelaskan, atau menyusun revisinya.
+- Untuk membuat/mengedit file teks/source, minta Lozix mengeluarkan isi file lengkap dalam code fence dengan nama file; tombol “Unduh file” akan menyimpan setiap blok kode sebagai file terpisah. Format contoh: HTML, CSS, JS, Python, JSON, CSV, Markdown, SQL, dan teks.
+- File yang dihasilkan sebagai source/code fence adalah file teks. Aplikasi belum mengubah file Office biner (DOCX/XLSX/PPTX) menjadi format Office asli secara otomatis; gunakan PDF/CSV atau minta hasil dalam HTML/CSV/Markdown/source sesuai kebutuhan.
+- Lampiran Files API dapat kedaluwarsa setelah 48 jam; unggah ulang bila dibutuhkan lagi.
+- Tombol “Nilai & Bagusin Foto” membantu menilai kualitas foto lalu memperbaiki seperlunya; “Edit Foto” mengedit sesuai instruksi. Generator gambar memakai model Nano Banana khusus, terpisah dari model chat.
+
+PRIVASI
+- API Key tersimpan di localStorage perangkat dan request dikirim langsung ke Google Gemini.
+- Lampiran yang dianalisis dikirim ke layanan Gemini. API Key disimpan di browser dan dapat dilihat oleh orang yang punya akses ke perangkat/browser; jangan gunakan pola ini untuk aplikasi publik multi-pengguna. Untuk aplikasi publik, pindahkan panggilan Gemini ke backend dengan pengelolaan secret yang aman.
+- Gambar hasil disimpan di IndexedDB lokal. Hapus data situs bila ingin menghapus penyimpanan lokal.
 
 CATATAN
-- Animasi masuk tampil di dalam jendela aplikasi terpasang maupun saat dibuka lewat browser.
-- Animasi keluar berusaha tampil saat aplikasi disembunyikan/ditutup. Browser atau sistem operasi dapat langsung menghentikan gambar ketika jendela ditutup, jadi animasi keluar tidak dapat dijamin terlihat di semua perangkat.
-- Data konfigurasi, memory, dan riwayat chat disimpan di localStorage perangkat/browser. Jangan hapus data situs jika ingin mempertahankannya.
-
-MODEL
-- Doom (Lozix Ultimate) -> Gemini 4 Carbon, fallback 4 Neon, Helium, 3.5 Flash-Lite.
-- Gemini Helium -> fallback 3.5 Flash-Lite.
-- Gemini 4 Hydrogen -> fallback Helium, 3.5 Flash-Lite.
-- Gemini 3.5 Flash-Lite.
-Masukkan API Key di menu Setelan supaya model cloud aktif.
+- Tes sintaks JavaScript, struktur HTML, kecocokan aset lokal, arsip ZIP, dan server HTTP lokal dilakukan. Pengujian live dengan API Key milik pengguna tidak dapat dilakukan dari sini; gunakan tombol “Tes koneksi API” di aplikasi. Jangan pernah mengirim API Key ke chat.
