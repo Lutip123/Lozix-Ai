@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lozix AI" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Lozix AI — App Edition</title>
+  <style>
+    :root {
+      --bg-body: #0b0f19;
+      --bg-surface: #111827;
+      --bg-input: #090d16;
+      --bg-code: #070b12;
+      --bg-code-header: #162032;
+      --border-color: #1f2937;
+      --border-subtle: #2b384e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-text: #08101c;
+      --user-bubble: #1d4ed8;
+      --user-text: #ffffff;
+      --bot-bubble: #111827;
+      --modal-overlay: rgba(0, 0, 0, 0.72);
+    }
+
+    html[data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-code: #1e293b;
+      --bg-code-header: #0f172a;
+      --border-color: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-text: #ffffff;
+      --user-bubble: #2563eb;
+      --user-text: #ffffff;
+      --bot-bubble: #ffffff;
+      --modal-overlay: rgba(15, 23, 42, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-surface);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: max(10px, env(safe-area-inset-top));
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .install-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      font-weight: 700;
+    }
+
+    .install-btn:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Quick Bar */
+    .quick-bar {
+      max-width: 960px;
+      width: 100%;
+      margin: 10px auto 0;
+      padding: 0 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .quick-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Chat Area */
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .message {
+      padding: 12px 15px;
+      border-radius: 14px;
+      max-width: 88%;
+      line-height: 1.55;
+      word-wrap: break-word;
+      font-size: 0.94rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .user {
+      background-color: var(--user-bubble);
+      color: var(--user-text);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+
+    .bot {
+      background-color: var(--bot-bubble);
+      color: var(--text-main);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    .bot p { margin-bottom: 9px; }
+    .bot p:last-child { margin-bottom: 0; }
+
+    /* Code Blocks */
+    .code-block {
+      margin: 10px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-code);
+      color: #e2e8f0;
+    }
+
+    .code-header {
+      background-color: var(--bg-code-header);
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+
+    .copy-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: #334155; }
+
+    pre {
+      padding: 12px;
+      overflow-x: auto;
+      font-family: Consolas, Monaco, 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    /* Input Area */
+    #input-area {
+      background-color: var(--bg-surface);
+      padding: 10px 14px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-color);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    #input-container {
+      display: flex;
+      gap: 8px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: flex-end;
+    }
+
+    textarea#user-input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      resize: none;
+      min-height: 44px;
+      max-height: 140px;
+      line-height: 1.4;
+    }
+
+    textarea#user-input:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="text"], input[type="password"], select, .modal-card textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.93rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, .modal-card textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button.send-btn {
+      padding: 11px 18px;
+      height: 44px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    button.send-btn:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    @media (max-width: 600px) {
+      .hide-mobile { display: none; }
+      .message { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Lozix AI</h1>
+      <span class="badge">APP</span>
+      <span id="conn-status" class="status-pill hide-mobile">Siap</span>
+    </div>
+    <div class="header-actions">
+      <!-- Tombol Install: otomatis hilang kalau aplikasi sudah ter-install -->
+      <button type="button" class="icon-btn install-btn" id="btn-install">
+        📲 <span id="install-label">Install App</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-theme" title="Ganti Mode Terang / Malam">
+        <span id="theme-icon">☀️</span> <span id="theme-label" class="hide-mobile">Mode Terang</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-settings" title="Pengaturan Lozix">
+        ⚙️ <span class="hide-mobile">Pengaturan</span>
+      </button>
+      <button type="button" class="icon-btn" id="btn-reset" title="Hapus Riwayat Chat">
+        🗑️
+      </button>
+    </div>
+  </header>
+
+  <div class="quick-bar" id="quick-bar">
+    <button type="button" class="chip" data-preset="Buatkan kerangka kode game 2D sederhana di HTML5 Canvas dengan kontrol keyboard.">🎮 Game 2D</button>
+    <button type="button" class="chip" data-preset="Jelaskan konsep rekursi dengan contoh sederhana dan langkah belajarnya.">📚 Belajar Konsep</button>
+    <button type="button" class="chip" data-preset="Bantu debug kode dan jelaskan penyebab error dengan jelas.">💻 Bantu Ngoding</button>
+    <button type="button" class="chip" data-preset="Buatkan website portofolio sederhana dalam satu file HTML.">🌐 Bikin Web</button>
+  </div>
+
+  <div id="chat-box"></div>
+
+  <div id="input-area">
+    <div id="input-container">
+      <textarea id="user-input" rows="1" placeholder="Ketik pesan apa aja untuk Lozix... (Enter untuk kirim, Shift+Enter baris baru)"></textarea>
+      <button type="button" class="send-btn" id="btn-send">Kirim</button>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Pengaturan Lozix AI</h3>
+        <button type="button" class="icon-btn" id="btn-close-settings">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-apikey">Gemini API Key</label>
+        <input type="password" id="cfg-apikey" placeholder="Masukkan API key (contoh: AIza... atau AQ....)" />
+        <span class="hint">Disimpan lokal di perangkat kamu. Kosongkan jika ingin memakai Mode Pintar Lokal (tanpa kuota).</span>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-model">Model AI</label>
+        <select id="cfg-model">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Cepat & Hemat Kuota)</option>
+          <option value="gemini-helium">gemini-helium</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-temp">Kreativitas Jawaban (Temperature): <span id="temp-val">0.85</span></label>
+        <input type="range" id="cfg-temp" min="0.1" max="1.2" step="0.05" value="0.85" />
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label style="font-size:0.86rem; font-weight:600;">Aktifkan Google Search</label>
+          <div class="hint">Matikan jika kuota Free Tier sering limit.</div>
+        </div>
+        <input type="checkbox" id="cfg-search" style="width:20px; height:20px; cursor:pointer;" />
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label style="font-size:0.86rem; font-weight:600;">Mode Pintar Lokal Otomatis</label>
+          <div class="hint">Jika API belum aktif/kuota habis, Lozix tetap merespons cerdas secara lokal agar bisa dipakai kapan saja.</div>
+        </div>
+        <input type="checkbox" id="cfg-fallback" style="width:20px; height:20px; cursor:pointer;" checked />
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-prompt">Kepribadian / System Prompt Lozix</label>
+        <textarea id="cfg-prompt" rows="3"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="icon-btn" id="btn-cancel-settings">Batal</button>
+        <button type="button" class="send-btn" id="btn-save-settings">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Install -->
+  <div class="modal-backdrop" id="install-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📲 Install Lozix AI di Laptop & HP</h3>
+        <button type="button" class="icon-btn" id="btn-close-install">✕</button>
+      </div>
+      <div class="form-group">
+        <label>💻 Di Laptop (Windows / Mac / Linux)</label>
+        <p class="hint">1. Jalankan file <b>jalankan-server.bat</b> (atau buka folder via <b>Live Server</b> di VS Code).<br>2. Buka di Chrome/Edge -> klik tombol <b>Install App</b> atau ikon install di pojok kanan address bar.<br>3. Setelah terpasang, ikon <b>Lozix AI</b> muncul di Desktop/Start Menu dan tombol Install otomatis hilang saat dibuka dari aplikasi.</p>
+      </div>
+      <div class="form-group">
+        <label>📱 Di HP Android & iPhone</label>
+        <p class="hint">1. Upload isi folder aplikasi ke hosting gratis (GitHub Pages / Netlify Drop / Vercel) atau buka lewat IP Wi-Fi lokal laptop.<br>2. <b>Android (Chrome):</b> Menu titik tiga (⋮) -> <b>Install app / Tambahkan ke layar utama</b>.<br>3. <b>iPhone (Safari):</b> Tombol <b>Share (⬆️)</b> -> <b>Add to Home Screen</b>.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="send-btn" id="btn-ok-install">Siap, Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_PROMPT = `Kamu adalah Lozix, asisten AI serba bisa yang cerdas, adaptif, dan luwes.
+Aturan utama:
+1. Multi-bahasa otomatis: Deteksi bahasa dan gaya bicara pengguna (Indonesia santai/baku, Inggris, daerah, atau bahasa asing lain) dan balas dengan gaya yang sepadan.
+2. Fleksibel & Tidak Kaku: Jangan gunakan template berulang. Sesuaikan panjang jawaban dengan kebutuhan.
+3. Spesialisasi Utama: Pemrograman (semua bahasa), pembuatan aplikasi & game, pembelajaran konsep, dan pencarian informasi.`;
+
+      const DEFAULT_CONFIG = {
+        apiKey: "",
+        model: "gemini-3.5-flash-lite",
+        temperature: 0.85,
+        useSearch: false,
+        autoFallback: true,
+        theme: "dark",
+        systemPrompt: DEFAULT_PROMPT
+      };
+
+      // Safe Storage Wrapper (tetap jalan walau dibuka via file:// atau mode private)
+      const safeStore = {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        },
+        set(key, val) {
+          try { window.localStorage.setItem(key, val); } catch (e) {}
+        }
+      };
+
+      let config = loadConfig();
+      let chatHistory = [];
+      let deferredPrompt = null;
+
+      function loadConfig() {
+        try {
+          const raw = safeStore.get("lozix_config_v2");
+          if (!raw) return { ...DEFAULT_CONFIG };
+          return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+        } catch (e) {
+          return { ...DEFAULT_CONFIG };
+        }
+      }
+
+      function persistConfig() {
+        safeStore.set("lozix_config_v2", JSON.stringify(config));
+      }
+
+      // Cek apakah aplikasi sudah ter-install / berjalan sebagai standalone app
+      function isAppInstalled() {
+        const standaloneMedia = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+        const iosStandalone = window.navigator.standalone === true;
+        const markedInstalled = safeStore.get("lozix_installed") === "1";
+        return Boolean(standaloneMedia || iosStandalone || markedInstalled);
+      }
+
+      function updateInstallButtonVisibility() {
+        const btnInstall = document.getElementById("btn-install");
+        if (!btnInstall) return;
+        if (isAppInstalled()) {
+          btnInstall.classList.add("hidden");
+        } else {
+          btnInstall.classList.remove("hidden");
+        }
+      }
+
+      // Tangkap event PWA install dari browser
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        const label = document.getElementById("install-label");
+        if (label) label.textContent = "Install Sekarang";
+        updateInstallButtonVisibility();
+      });
+
+      // Saat instalasi selesai, sembunyikan tombol Install selamanya di mode app
+      window.addEventListener("appinstalled", function () {
+        safeStore.set("lozix_installed", "1");
+        deferredPrompt = null;
+        updateInstallButtonVisibility();
+      });
+
+      // Tema Malam / Terang
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        const icon = document.getElementById("theme-icon");
+        const label = document.getElementById("theme-label");
+        const metaTheme = document.getElementById("meta-theme-color");
+        if (theme === "light") {
+          if (icon) icon.textContent = "🌙";
+          if (label) label.textContent = "Mode Malam";
+          if (metaTheme) metaTheme.setAttribute("content", "#ffffff");
+        } else {
+          if (icon) icon.textContent = "☀️";
+          if (label) label.textContent = "Mode Terang";
+          if (metaTheme) metaTheme.setAttribute("content", "#0b0f19");
+        }
+      }
+
+      function toggleTheme() {
+        config.theme = config.theme === "dark" ? "light" : "dark";
+        persistConfig();
+        applyTheme(config.theme);
+      }
+
+      function updateStatusBadge() {
+        const badge = document.getElementById("conn-status");
+        if (!badge) return;
+        if (config.apiKey && config.apiKey.trim()) {
+          badge.textContent = "API Aktif";
+          badge.classList.remove("offline");
+        } else {
+          badge.textContent = "Mode Lokal";
+          badge.classList.add("offline");
+        }
+      }
+
+      // Pengaturan Modal
+      function openSettings() {
+        document.getElementById("cfg-apikey").value = config.apiKey || "";
+        document.getElementById("cfg-model").value = config.model || "gemini-3.5-flash-lite";
+        document.getElementById("cfg-temp").value = config.temperature ?? 0.85;
+        document.getElementById("temp-val").textContent = config.temperature ?? 0.85;
+        document.getElementById("cfg-search").checked = Boolean(config.useSearch);
+        document.getElementById("cfg-fallback").checked = config.autoFallback !== false;
+        document.getElementById("cfg-prompt").value = config.systemPrompt || DEFAULT_PROMPT;
+        document.getElementById("settings-modal").classList.add("open");
+      }
+
+      function closeSettings() {
+        document.getElementById("settings-modal").classList.remove("open");
+      }
+
+      function saveSettings() {
+        config.apiKey = document.getElementById("cfg-apikey").value.trim();
+        config.model = document.getElementById("cfg-model").value;
+        config.temperature = parseFloat(document.getElementById("cfg-temp").value) || 0.85;
+        config.useSearch = document.getElementById("cfg-search").checked;
+        config.autoFallback = document.getElementById("cfg-fallback").checked;
+        config.systemPrompt = document.getElementById("cfg-prompt").value.trim() || DEFAULT_PROMPT;
+        persistConfig();
+        updateStatusBadge();
+        closeSettings();
+        appendBotMessage("Pengaturan berhasil disimpan! Sekarang kamu bisa langsung chat seperti biasa.");
+      }
+
+      function openInstallHelp() {
+        document.getElementById("install-modal").classList.add("open");
+      }
+
+      function closeInstallHelp() {
+        document.getElementById("install-modal").classList.remove("open");
+      }
+
+      // Formatting & Utilitas Chat
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function formatBotReply(rawText) {
+        const codeRegex = /```([a-zA-Z0-9_-]*)
+([\s\S]*?)```/g;
+        let lastIndex = 0;
+        let html = "";
+        let match;
+
+        while ((match = codeRegex.exec(rawText)) !== null) {
+          const plainSegment = rawText.slice(lastIndex, match.index);
+          if (plainSegment.trim()) {
+            html += plainSegment
+              .split(/
+{2,}/)
+              .map(block => `<p>${escapeHtml(block).replace(/
+/g, "<br>")}</p>`)
+              .join("");
+          }
+
+          const lang = match[1] || "code";
+          const codeContent = match[2];
+          const encoded = encodeURIComponent(codeContent);
+
+          html += `
+            <div class="code-block">
+              <div class="code-header">
+                <span>${escapeHtml(lang)}</span>
+                <button type="button" class="copy-btn" data-code="${encoded}">Salin</button>
+              </div>
+              <pre><code>${escapeHtml(codeContent)}</code></pre>
+            </div>
+          `;
+          lastIndex = codeRegex.lastIndex;
+        }
+
+        const tail = rawText.slice(lastIndex);
+        if (tail.trim()) {
+          html += tail
+            .split(/
+{2,}/)
+            .map(block => `<p>${escapeHtml(block).replace(/
+/g, "<br>")}</p>`)
+            .join("");
+        }
+
+        return html || `<p>${escapeHtml(rawText)}</p>`;
+      }
+
+      function appendBotMessage(rawText) {
+        const chatBox = document.getElementById("chat-box");
+        const div = document.createElement("div");
+        div.className = "message bot";
+        div.innerHTML = formatBotReply(rawText);
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return div;
+      }
+
+      function resetChat() {
+        chatHistory = [];
+        const chatBox = document.getElementById("chat-box");
+        chatBox.innerHTML = "";
+        appendBotMessage(
+          "Halo! Ini **Lozix AI**.
+
+Kamu bisa langsung ketik apa saja di bawah—tanya materi belajar, minta dibuatkan kode program/game, ngobrol santai, atau atur API Key di menu **⚙️ Pengaturan**."
+        );
+      }
+
+      // Otak cadangan lokal cerdas jika API belum diisi / kuota habis
+      function generateSmartLocalReply(userText, apiNote) {
+        const text = userText.trim();
+        const lower = text.toLowerCase();
+
+        // 1. Cek operasi matematika sederhana (misal: 12 * 8 + 5)
+        if (/^[0-9+\-*/().\s%^]+$/.test(text) && /[0-9]/.test(text) && /[+\-*/%^]/.test(text)) {
+          try {
+            const sanitized = text.replace(/\^/g, "**");
+            const result = Function('"use strict"; return (' + sanitized + ')')();
+            if (typeof result === "number" && !Number.isNaN(result)) {
+              return `Hasil dari \`${text}\` adalah **${result}**.`;
+            }
+          } catch (e) {}
+        }
+
+        // 2. Sapaan & obrolan umum
+        if (/^(hai|halo|hi|hello|hey|yo|woi|p|pagi|siang|sore|malam)/.test(lower)) {
+          const replies = [
+            "Halo! Lozix siap bantu. Mau ngoding, bikin game, belajar konsep baru, atau ngobrol apa nih?",
+            "Yo! Ada ide proyek, kode yang error, atau pertanyaan yang mau dibahas?",
+            "Hai! Langsung tulis aja apa yang lagi kamu butuhin sekarang."
+          ];
+          return replies[Math.floor(Math.random() * replies.length)];
+        }
+
+        if (lower.includes("siapa kamu") || lower.includes("kamu siapa") || lower.includes("apa itu lozix")) {
+          return "Gw **Lozix AI**, asisten buat bantuin kamu ngoding, bikin prototipe game, belajar topik teknis, dan eksplorasi ide proyek. Kamu bisa sambungkan API Key di menu **⚙️ Pengaturan** kapan saja buat mode AI cloud penuh.";
+        }
+
+        if (lower.includes("game") || lower.includes("canvas")) {
+          return `Ini contoh kerangka **Game 2D HTML5 Canvas** lengkap dengan kontrol keyboard (Panah / WASD) yang bisa langsung dijalankan:
+
+\`\`\`html
+<!DOCTYPE html>
+<html>
+<body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;height:100vh;">
+<canvas id="game" width="480" height="320" style="border:2px solid #38bdf8;background:#020617;"></canvas>
+<script>
+const c = document.getElementById("game"), ctx = c.getContext("2d");
+let player = { x: 220, y: 140, size: 28, speed: 4 };
+let keys = {};
+onkeydown = e => keys[e.key.toLowerCase()] = true;
+onkeyup = e => keys[e.key.toLowerCase()] = false;
+function update() {
+  if (keys["arrowright"] || keys["d"]) player.x += player.speed;
+  if (keys["arrowleft"] || keys["a"]) player.x -= player.speed;
+  if (keys["arrowdown"] || keys["s"]) player.y += player.speed;
+  if (keys["arrowup"] || keys["w"]) player.y -= player.speed;
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+  requestAnimationFrame(update);
+}
+update();
+<\/script>
+</body>
+</html>
+\`\`\``;
+        }
+
+        if (lower.includes("rekursi") || lower.includes("recursion")) {
+          return `**Rekursi** adalah teknik di mana sebuah fungsi memanggil dirinya sendiri untuk memecah masalah besar menjadi sub-masalah yang lebih kecil, sampai menyentuh kondisi berhenti (*base case*).
+
+Contoh faktorial di JavaScript:
+
+\`\`\`javascript
+function faktorial(n) {
+  if (n <= 1) return 1; // base case
+  return n * faktorial(n - 1); // recursive call
+}
+
+console.log(faktorial(5)); // Output: 120
+\`\`\``;
+        }
+
+        if (lower.includes("web") || lower.includes("html") || lower.includes("portofolio")) {
+          return `Ini kerangka halaman web responsif modern dalam satu file HTML:
+
+\`\`\`html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyek Saya</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 40px; }
+    .card { background: #1e293b; padding: 24px; border-radius: 12px; max-width: 600px; margin: auto; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Halo, Dunia!</h1>
+    <p>Website ini siap dikembangkan lebih lanjut.</p>
+  </div>
+</body>
+</html>
+\`\`\``;
+        }
+
+        const noteText = apiNote ? `
+
+_(Catatan koneksi API: ${apiNote} — masukkan atau ganti API Key di **⚙️ Pengaturan** untuk jawaban AI cloud untuk semua topik bebas.)_` : "";
+        return `Pesan kamu: **"${text}"**
+
+Saat ini Lozix berjalan di **Mode Lokal** sehingga hanya menjawab pola dasar (sapaan, hitungan matematika, contoh kode game/web/rekursi).${noteText}`;
+      }
+
+      // Kirim Pesan Utama
+      async function sendMessage() {
+        const inputField = document.getElementById("user-input");
+        const chatBox = document.getElementById("chat-box");
+        const text = inputField.value.trim();
+        if (!text) return;
+
+        // Tampilkan bubble user
+        const userDiv = document.createElement("div");
+        userDiv.className = "message user";
+        userDiv.textContent = text;
+        chatBox.appendChild(userDiv);
+
+        inputField.value = "";
+        inputField.style.height = "44px";
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        const botDiv = appendBotMessage("Lozix sedang berpikir...");
+        chatHistory.push({ role: "user", parts: [{ text }] });
+
+        const cleanKey = (config.apiKey || "").trim();
+
+        if (!cleanKey) {
+          setTimeout(function () {
+            const reply = generateSmartLocalReply(text, "API Key belum diisi");
+            botDiv.innerHTML = formatBotReply(reply);
+            chatHistory.push({ role: "model", parts: [{ text: reply }] });
+            chatBox.scrollTop = chatBox.scrollHeight;
+          }, 220);
+          return;
+        }
+
+        try {
+          const payload = {
+            systemInstruction: { parts: [{ text: config.systemPrompt }] },
+            contents: chatHistory,
+            generationConfig: {
+              temperature: config.temperature,
+              topP: 0.95,
+              maxOutputTokens: 4096
+            }
+          };
+
+          if (config.useSearch) {
+            payload.tools = [{ googleSearch: {} }];
+          }
+
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": cleanKey
+              },
+              body: JSON.stringify(payload)
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            const errDetail = data?.error?.message || `HTTP ${response.status}`;
+            throw new Error(errDetail);
+          }
+
+          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada respons teks dari model.";
+          botDiv.innerHTML = formatBotReply(reply);
+          chatHistory.push({ role: "model", parts: [{ text: reply }] });
+        } catch (error) {
+          if (config.autoFallback) {
+            const fallbackReply = generateSmartLocalReply(text, error.message);
+            botDiv.innerHTML = formatBotReply(fallbackReply);
+            chatHistory.push({ role: "model", parts: [{ text: fallbackReply }] });
+          } else {
+            botDiv.innerHTML = `<p>Gagal terhubung ke AI: ${escapeHtml(error.message)}</p>`;
+          }
+        }
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      // Daftarkan semua Event Listener setelah DOM siap
+      document.addEventListener("DOMContentLoaded", function () {
+        applyTheme(config.theme);
+        updateStatusBadge();
+        updateInstallButtonVisibility();
+        resetChat();
+
+        const userInput = document.getElementById("user-input");
+        userInput.focus();
+
+        // Auto-resize textarea & kirim dengan Enter
+        userInput.addEventListener("input", function () {
+          this.style.height = "44px";
+          this.style.height = Math.min(this.scrollHeight, 140) + "px";
+        });
+
+        userInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+
+        document.getElementById("btn-send").addEventListener("click", sendMessage);
+        document.getElementById("btn-theme").addEventListener("click", toggleTheme);
+        document.getElementById("btn-settings").addEventListener("click", openSettings);
+        document.getElementById("btn-reset").addEventListener("click", resetChat);
+
+        document.getElementById("btn-close-settings").addEventListener("click", closeSettings);
+        document.getElementById("btn-cancel-settings").addEventListener("click", closeSettings);
+        document.getElementById("btn-save-settings").addEventListener("click", saveSettings);
+
+        document.getElementById("cfg-temp").addEventListener("input", function () {
+          document.getElementById("temp-val").textContent = this.value;
+        });
+
+        document.getElementById("settings-modal").addEventListener("click", function (e) {
+          if (e.target === this) closeSettings();
+        });
+
+        // Tombol Install
+        document.getElementById("btn-install").addEventListener("click", async function () {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              safeStore.set("lozix_installed", "1");
+              updateInstallButtonVisibility();
+            }
+            deferredPrompt = null;
+          } else {
+            openInstallHelp();
+          }
+        });
+
+        document.getElementById("btn-close-install").addEventListener("click", closeInstallHelp);
+        document.getElementById("btn-ok-install").addEventListener("click", closeInstallHelp);
+        document.getElementById("install-modal").addEventListener("click", function (e) {
+          if (e.target === this) closeInstallHelp();
+        });
+
+        // Chip preset
+        document.getElementById("quick-bar").addEventListener("click", function (e) {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const preset = chip.getAttribute("data-preset");
+          if (preset) {
+            userInput.value = preset;
+            userInput.focus();
+          }
+        });
+
+        // Tombol salin kode (delegation)
+        document.getElementById("chat-box").addEventListener("click", function (e) {
+          const btn = e.target.closest(".copy-btn");
+          if (!btn) return;
+          const encoded = btn.getAttribute("data-code");
+          if (!encoded) return;
+          const text = decodeURIComponent(encoded);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              const prev = btn.textContent;
+              btn.textContent = "Tersalin";
+              setTimeout(function () { btn.textContent = prev; }, 1200);
+            });
+          }
+        });
+      });
+
+      // Service Worker untuk mode offline & PWA
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+    })();
+  </script>
+
+</body>
+</html>
