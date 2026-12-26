@@ -1,0 +1,14 @@
+LOZIX AI - CARA INSTALL
+
+PC/LAPTOP (butuh Python)
+1. Extract zip.
+2. Windows: klik dua kali jalankan-server.bat. Mac/Linux: sh jalankan-server.sh
+3. Di Chrome/Edge klik tombol "Install".
+
+HP (perlu link https)
+1. Extract zip.
+2. Upload folder Lozix-AI-App ke https://app.netlify.com/drop (atau GitHub Pages).
+3. Buka link-nya di HP.
+   Android (Chrome): tombol "Install".
+   iPhone (Safari): Bagikan > Tambah ke Layar Utama.
+Link yang sama juga bisa dipakai di laptop, tanpa Python.

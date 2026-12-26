@@ -10,6 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <title>Lozix AI — App Edition</title>
   <style>
     :root {
@@ -438,6 +439,7 @@
       <button type="button" class="icon-btn install-btn" id="btn-install">
         📲 <span id="install-label">Install App</span>
       </button>
+      <button type="button" class="icon-btn" id="btn-install">Install</button>
       <button type="button" class="icon-btn" id="btn-theme" title="Ganti Mode Terang / Malam">
         <span id="theme-icon">☀️</span> <span id="theme-label" class="hide-mobile">Mode Terang</span>
       </button>
@@ -484,8 +486,7 @@
         <label for="cfg-model">Model AI</label>
         <select id="cfg-model">
           <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Cepat & Hemat Kuota)</option>
-          <option value="gemini-helium">gemini-helium</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash</option>
         </select>
       </div>
 
@@ -704,8 +705,7 @@ Aturan utama:
       }
 
       function formatBotReply(rawText) {
-        const codeRegex = /```([a-zA-Z0-9_-]*)
-([\s\S]*?)```/g;
+        const codeRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
         let lastIndex = 0;
         let html = "";
         let match;
@@ -714,10 +714,8 @@ Aturan utama:
           const plainSegment = rawText.slice(lastIndex, match.index);
           if (plainSegment.trim()) {
             html += plainSegment
-              .split(/
-{2,}/)
-              .map(block => `<p>${escapeHtml(block).replace(/
-/g, "<br>")}</p>`)
+              .split(/\n{2,}/)
+              .map(block => `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>`)
               .join("");
           }
 
@@ -740,10 +738,8 @@ Aturan utama:
         const tail = rawText.slice(lastIndex);
         if (tail.trim()) {
           html += tail
-            .split(/
-{2,}/)
-            .map(block => `<p>${escapeHtml(block).replace(/
-/g, "<br>")}</p>`)
+            .split(/\n{2,}/)
+            .map(block => `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>`)
             .join("");
         }
 
@@ -765,9 +761,7 @@ Aturan utama:
         const chatBox = document.getElementById("chat-box");
         chatBox.innerHTML = "";
         appendBotMessage(
-          "Halo! Ini **Lozix AI**.
-
-Kamu bisa langsung ketik apa saja di bawah—tanya materi belajar, minta dibuatkan kode program/game, ngobrol santai, atau atur API Key di menu **⚙️ Pengaturan**."
+          "Halo! Ini **Lozix AI**.\n\nKamu bisa langsung ketik apa saja di bawah—tanya materi belajar, minta dibuatkan kode program/game, ngobrol santai, atau atur API Key di menu **⚙️ Pengaturan**."
         );
       }
 
@@ -1058,5 +1052,17 @@ Saat ini Lozix berjalan di **Mode Lokal** sehingga hanya menjawab pola dasar (sa
     })();
   </script>
 
+<script>
+(function () {
+  var p = null, b = document.getElementById("btn-install");
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) b.style.display = "none";
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); p = e; });
+  addEventListener("appinstalled", function () { b.style.display = "none"; });
+  b.onclick = function () {
+    if (p) { p.prompt(); p = null; return; }
+    alert("Buka lewat https atau localhost, lalu:\nChrome/Edge: menu > Install aplikasi / Tambahkan ke layar utama\niPhone (Safari): Bagikan > Tambah ke Layar Utama");
+  };
+})();
+</script>
 </body>
 </html>

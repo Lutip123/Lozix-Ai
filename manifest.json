@@ -1,5 +1,5 @@
 {
-  "name": "Lozix AI — Assistant",
+  "name": "Lozix AI \u2014 Assistant",
   "short_name": "Lozix AI",
   "description": "Asisten AI untuk Coding, Game Dev, Belajar, dan Search",
   "start_url": "./index.html",
@@ -9,10 +9,29 @@
   "orientation": "any",
   "icons": [
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
-  ]
+  ],
+  "id": "./",
+  "scope": "./"
 }

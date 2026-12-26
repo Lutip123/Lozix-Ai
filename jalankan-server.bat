@@ -1,6 +1,7 @@
 @echo off
-title Lozix AI Server
-echo Menjalankan aplikasi Lozix AI di http://localhost:8080 ...
-start "" "http://localhost:8080"
-python -m http.server 8080
+title Lozix AI
+cd /d "%~dp0"
+echo Lozix AI: http://localhost:5500  (jangan tutup jendela ini)
+start "" "http://localhost:5500"
+python -m http.server 5500 || py -m http.server 5500
 pause
