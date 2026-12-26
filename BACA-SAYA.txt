@@ -1,0 +1,21 @@
+LOZIX AI - CARA INSTALL
+
+PC/LAPTOP (butuh Python)
+1. Extract zip.
+2. Windows: klik dua kali jalankan-server.bat. Mac/Linux: sh jalankan-server.sh
+3. Di Chrome/Edge klik tombol "Install App".
+
+HP (perlu link https)
+1. Extract zip.
+2. Upload folder Lozix-AI-App ke https://app.netlify.com/drop (atau GitHub Pages).
+3. Buka link-nya di HP.
+   Android (Chrome): tombol "Install".
+   iPhone (Safari): Bagikan > Tambah ke Layar Utama.
+Link yang sama juga bisa dipakai di laptop, tanpa Python.
+
+MODEL:
+- Doom (Lozix Ultimate) -> Gemini 4 Carbon, fallback 4 Neon, Helium, 3.5 Flash-Lite.
+- Gemini Helium -> fallback 3.5 Flash-Lite.
+- Gemini 4 Hydrogen -> fallback Helium, 3.5 Flash-Lite.
+- Gemini 3.5 Flash-Lite.
+Masukkan API Key di menu Setelan supaya model cloud aktif.
