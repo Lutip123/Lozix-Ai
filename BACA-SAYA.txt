@@ -1,19 +1,31 @@
-LOZIX AI - CARA INSTALL
+LOZIX AI - CARA INSTALL & CATATAN VERSI REVISI
 
 PC/LAPTOP (butuh Python)
-1. Extract zip.
-2. Windows: klik dua kali jalankan-server.bat. Mac/Linux: sh jalankan-server.sh
-3. Di Chrome/Edge klik tombol "Install App".
+1. Extract ZIP ke satu folder.
+2. Windows: klik dua kali jalankan-server.bat. Mac/Linux: jalankan sh jalankan-server.sh.
+3. Buka alamat lokal yang muncul (default http://localhost:5500).
+4. Di Chrome/Edge klik tombol "Install App" atau ikon install di address bar.
 
-HP (perlu link https)
-1. Extract zip.
-2. Upload folder Lozix-AI-App ke https://app.netlify.com/drop (atau GitHub Pages).
-3. Buka link-nya di HP.
-   Android (Chrome): tombol "Install".
-   iPhone (Safari): Bagikan > Tambah ke Layar Utama.
-Link yang sama juga bisa dipakai di laptop, tanpa Python.
+HP (perlu link HTTPS)
+1. Upload seluruh isi folder Lozix-AI-App ke hosting HTTPS, misalnya Netlify Drop atau GitHub Pages.
+2. Buka link HTTPS di HP.
+3. Android (Chrome): menu titik tiga > Install app / Tambahkan ke layar utama.
+4. iPhone (Safari): Bagikan > Tambah ke Layar Utama.
 
-MODEL:
+PERUBAHAN VERSI INI
+- Animasi matrix/hacker saat aplikasi masuk dan transisi simpan sesi ketika aplikasi ditinggalkan.
+- Chat lebih luwes: pesan asisten tampil seperti percakapan, bukan kotak bubble kaku; pesan pengguna tetap bubble.
+- Sesi dilanjutkan jika aplikasi dibuka kembali dalam waktu maksimal 60 detik.
+- Jika jeda lebih dari 60 detik, Lozix otomatis membuat percakapan baru. Percakapan lama tetap ada di Riwayat Chat.
+- AI selalu diberi konteks bahwa pencipta Lozix adalah Lutfi Ahmad (lutip), dan pasangan/pacarnya bernama Fatia Eva.
+- Ikon PNG untuk PWA/Apple Touch dibuat dari aset WEBP yang dikirim agar jalur manifest dan aplikasi cocok.
+
+CATATAN
+- Animasi masuk tampil di dalam jendela aplikasi terpasang maupun saat dibuka lewat browser.
+- Animasi keluar berusaha tampil saat aplikasi disembunyikan/ditutup. Browser atau sistem operasi dapat langsung menghentikan gambar ketika jendela ditutup, jadi animasi keluar tidak dapat dijamin terlihat di semua perangkat.
+- Data konfigurasi, memory, dan riwayat chat disimpan di localStorage perangkat/browser. Jangan hapus data situs jika ingin mempertahankannya.
+
+MODEL
 - Doom (Lozix Ultimate) -> Gemini 4 Carbon, fallback 4 Neon, Helium, 3.5 Flash-Lite.
 - Gemini Helium -> fallback 3.5 Flash-Lite.
 - Gemini 4 Hydrogen -> fallback Helium, 3.5 Flash-Lite.

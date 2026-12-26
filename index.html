@@ -72,18 +72,35 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Hacker overlay */
+    /* Transisi hacker berjalan di dalam jendela PWA maupun browser. */
     #hacker-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(0, 0, 0, 0.55);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: rgba(2, 8, 18, 0.96);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
-    #hacker-overlay.active { opacity: 1; }
-    #hacker-canvas { width: 100%; height: 100%; display: block; }
+    #hacker-overlay.active { opacity: 1; visibility: visible; }
+    #hacker-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .hacker-hud {
+      position: relative;
+      z-index: 1;
+      padding: 24px;
+      text-align: center;
+      font-family: Consolas, Monaco, monospace;
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      animation: hud-in 0.45s ease both;
+    }
+    .hacker-kicker { display: block; color: #67e8f9; font-size: 0.72rem; letter-spacing: 0.28em; margin-bottom: 12px; }
+    #hacker-title { display: block; color: #e0f2fe; font-size: clamp(1.35rem, 5vw, 2.4rem); letter-spacing: 0.12em; }
+    #hacker-subtitle { display: block; color: #94a3b8; font-size: 0.78rem; margin-top: 12px; letter-spacing: 0.08em; }
+    @keyframes hud-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
     /* Sidebar */
     #sidebar {
@@ -91,14 +108,16 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 280px;
-      background: var(--sidebar-bg);
+      width: 292px;
+      background: color-mix(in srgb, var(--sidebar-bg) 94%, transparent);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-right: 1px solid var(--border-color);
       z-index: 60;
       display: flex;
       flex-direction: column;
       transform: translateX(-100%);
-      transition: transform 0.22s ease;
+      transition: transform 0.32s cubic-bezier(.22, 1, .36, 1);
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
@@ -136,9 +155,9 @@
     .new-chat-btn {
       width: 100%;
       padding: 10px;
-      border-radius: 9px;
-      border: 1px solid var(--accent);
-      background: rgba(56, 189, 248, 0.12);
+      border-radius: 13px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.17), rgba(56, 189, 248, 0.06));
       color: var(--accent);
       font-weight: 700;
       cursor: pointer;
@@ -353,44 +372,68 @@
     #chat-box {
       height: 100%;
       overflow-y: auto;
-      padding: 14px;
+      padding: 24px 22px 30px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-width: 960px;
+      gap: 22px;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
     }
 
     .message {
-      padding: 12px 15px;
-      border-radius: 14px;
-      max-width: 88%;
-      line-height: 1.55;
+      position: relative;
+      max-width: 92%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      line-height: 1.68;
       word-wrap: break-word;
-      font-size: 0.94rem;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      font-size: 0.96rem;
+      animation: message-in 0.22s ease both;
     }
+    @keyframes message-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
     .user {
-      background-color: var(--user-bubble);
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
       color: var(--user-text);
       align-self: flex-end;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 7px;
       white-space: pre-wrap;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.16);
     }
     .bot {
-      background-color: var(--bot-bubble);
+      width: 100%;
+      max-width: 100%;
+      align-self: stretch;
+      padding: 5px 4px 5px 46px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
       color: var(--text-main);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-      border: 1px solid var(--border-color);
+      box-shadow: none;
     }
-    .bot p { margin-bottom: 9px; }
+    .bot::before {
+      content: "L";
+      position: absolute;
+      top: 3px;
+      left: 0;
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: #e0f7ff;
+      font-size: 1rem;
+      font-weight: 800;
+      background: linear-gradient(145deg, #38bdf8, #075985 78%);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+    }
+    .bot p { margin-bottom: 11px; }
     .bot p:last-child { margin-bottom: 0; }
+    .bot strong { color: var(--text-main); }
 
     .code-block {
       margin: 10px 0;
-      border-radius: 8px;
+      border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border-subtle);
       background-color: var(--bg-code);
@@ -426,9 +469,11 @@
     pre code { font-family: Consolas, Monaco, 'Courier New', monospace; }
 
     #input-area {
-      background-color: var(--bg-surface);
-      padding: 10px 14px;
-      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 12px 18px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
       border-top: 1px solid var(--border-color);
       flex-shrink: 0;
       z-index: 10;
@@ -440,12 +485,17 @@
       width: 100%;
       margin: 0 auto;
       align-items: flex-end;
+      padding: 6px;
+      border: 1px solid var(--border-color);
+      border-radius: 19px;
+      background: var(--bg-input);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
     }
     textarea#user-input {
       flex: 1;
-      padding: 11px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid transparent;
       background-color: var(--bg-input);
       color: var(--text-main);
       font-size: 0.95rem;
@@ -455,7 +505,7 @@
       max-height: 140px;
       line-height: 1.4;
     }
-    textarea#user-input:focus { border-color: var(--accent); }
+    textarea#user-input:focus { border-color: transparent; }
 
     input[type="text"], input[type="password"], select, .modal-card textarea {
       width: 100%;
@@ -470,9 +520,9 @@
     input:focus, select:focus, .modal-card textarea:focus { border-color: var(--accent); }
 
     button.send-btn {
-      padding: 11px 18px;
+      padding: 11px 19px;
       height: 44px;
-      border-radius: 10px;
+      border-radius: 14px;
       border: none;
       background-color: var(--accent);
       color: var(--accent-text);
@@ -537,20 +587,28 @@
 
     @media (min-width: 900px) {
       #sidebar { transform: translateX(0); }
-      #main { margin-left: 280px; }
+      #main { margin-left: 292px; }
       #btn-menu { display: none; }
       #sidebar-backdrop { display: none !important; }
     }
     @media (max-width: 600px) {
       .hide-mobile { display: none; }
-      .message { max-width: 92%; }
+      .message { max-width: 94%; }
+      .message.bot { max-width: 100%; padding-left: 42px; }
+      #chat-box { padding: 18px 14px 24px; gap: 19px; }
+      #input-area { padding-left: 10px; padding-right: 10px; }
     }
   </style>
 </head>
 <body>
 
-  <div id="hacker-overlay">
+  <div id="hacker-overlay" aria-hidden="true">
     <canvas id="hacker-canvas"></canvas>
+    <div class="hacker-hud">
+      <span class="hacker-kicker">LOZIX // SECURE SHELL</span>
+      <strong id="hacker-title">SYSTEM ONLINE</strong>
+      <span id="hacker-subtitle">Menyiapkan ruang kerja...</span>
+    </div>
   </div>
 
   <div id="sidebar-backdrop"></div>
@@ -713,6 +771,15 @@ Aturan wajib:
 4. Fleksibel dan tidak kaku. Sesuaikan panjang jawaban dengan kebutuhan.
 5. Spesialisasi utama: pemrograman, pembuatan aplikasi dan game, pembelajaran konsep, dan pencarian informasi.`;
 
+      const OWNER_CONTEXT = `
+KONTEKS TETAP TENTANG PENCIPTA LOZIX:
+- Pencipta Lozix AI adalah Lutfi Ahmad, yang biasa dipanggil "lutip".
+- Pasangan/pacar Lutfi Ahmad bernama Fatia Eva.
+- Panggil Lutfi dengan "lutip" secara natural dan santai bila konteks percakapan cocok; jangan memaksakan panggilan di setiap kalimat.
+- Jika ditanya siapa pencipta Lozix, jawab dengan benar: Lutfi Ahmad (lutip).
+- Jangan mengarang detail pribadi lain tentang Lutfi atau Fatia di luar informasi yang diberikan.
+`;
+
       const DOOM_PROMPT = `
 MODE DOOM AKTIF - TIER TERTINGGI LOZIX.
 
@@ -758,6 +825,8 @@ Kamu adalah Doom, agen reasoning kelas atas. Standar kualitasmu setara model fro
       const MEM_KEY = "lozix_memories_v1";
       const SESS_KEY = "lozix_sessions_v1";
       const CUR_KEY = "lozix_current_session_v1";
+      const APP_EXIT_KEY = "lozix_last_exit_at_v1";
+      const RESUME_GRACE_MS = 60 * 1000;
 
       let config = loadConfig();
       let memories = loadMemories();
@@ -828,43 +897,63 @@ Kamu adalah Doom, agen reasoning kelas atas. Standar kualitasmu setara model fro
         }
       }
 
-      // Hacker animation
-      function playHacker(duration) {
+      // Matrix-style intro/outro overlay untuk jendela aplikasi PWA.
+      let hackerFrame = 0;
+      function playHacker(mode, duration) {
         const overlay = document.getElementById("hacker-overlay");
         const canvas = document.getElementById("hacker-canvas");
+        const title = document.getElementById("hacker-title");
+        const subtitle = document.getElementById("hacker-subtitle");
         if (!overlay || !canvas) return;
+
+        if (hackerFrame) cancelAnimationFrame(hackerFrame);
+        const entering = mode !== "exit";
+        if (title) title.textContent = entering ? "SYSTEM ONLINE" : "SAVING SESSION";
+        if (subtitle) subtitle.textContent = entering
+          ? "Mengamankan koneksi // Memulihkan workspace"
+          : "Menyimpan percakapan // Disconnecting";
         overlay.classList.add("active");
+
         const ctx = canvas.getContext("2d");
-        let w = canvas.width = window.innerWidth;
-        let h = canvas.height = window.innerHeight;
+        const resize = () => {
+          canvas.width = Math.max(1, window.innerWidth * Math.min(window.devicePixelRatio || 1, 1.5));
+          canvas.height = Math.max(1, window.innerHeight * Math.min(window.devicePixelRatio || 1, 1.5));
+        };
+        resize();
+        const scaleX = canvas.width / Math.max(1, window.innerWidth);
+        const scaleY = canvas.height / Math.max(1, window.innerHeight);
         const fontSize = 16;
-        const columns = Math.floor(w / fontSize);
+        const columns = Math.ceil(canvas.width / (fontSize * scaleX));
         const drops = new Array(columns).fill(1);
         const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*+-/<>[]{}";
         const start = performance.now();
+        const color = entering ? "#38bdf8" : "#34d399";
+        const runFor = Math.max(300, duration || 1300);
 
         function draw(now) {
-          ctx.fillStyle = "rgba(5, 0, 10, 0.18)";
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "#ff2bd6";
-          ctx.font = fontSize + "px monospace";
+          if (!overlay.classList.contains("active")) return;
+          ctx.fillStyle = "rgba(2, 8, 18, 0.20)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = color;
+          ctx.font = `${fontSize * scaleX}px Consolas, monospace`;
           for (let i = 0; i < drops.length; i++) {
-            const text = chars[Math.floor(Math.random() * chars.length)];
-            const x = i * fontSize;
-            const y = drops[i] * fontSize;
-            ctx.fillText(text, x, y);
-            if (y > h && Math.random() > 0.975) drops[i] = 0;
+            const glyph = chars[Math.floor(Math.random() * chars.length)];
+            const x = i * fontSize * scaleX;
+            const y = drops[i] * fontSize * scaleY;
+            ctx.fillText(glyph, x, y);
+            if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
             drops[i]++;
           }
-          if (now - start < duration) {
-            requestAnimationFrame(draw);
+          if (now - start < runFor) {
+            hackerFrame = requestAnimationFrame(draw);
           } else {
+            hackerFrame = 0;
             overlay.classList.remove("active");
-            setTimeout(() => ctx.clearRect(0, 0, w, h), 300);
+            setTimeout(() => ctx.clearRect(0, 0, canvas.width, canvas.height), 320);
           }
         }
-        ctx.clearRect(0, 0, w, h);
-        requestAnimationFrame(draw);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hackerFrame = requestAnimationFrame(draw);
       }
 
       function stripEmoji(str) {
@@ -1171,8 +1260,14 @@ Kamu adalah Doom, agen reasoning kelas atas. Standar kualitasmu setara model fro
         if (/^(hai|halo|hi|hello|hey|yo|woi|p|pagi|siang|sore|malam)\b/.test(lower)) {
           return "Halo. Lozix siap bantu. Mau ngoding, bikin game, belajar konsep, atau bahas apa?";
         }
+        if (lower.includes("siapa pencipta") || lower.includes("siapa pembuat") || lower.includes("yang bikin lozix") || lower.includes("siapa lutip")) {
+          return "Pencipta Lozix AI adalah Lutfi Ahmad, yang biasa dipanggil lutip. Pasangan lutip bernama Fatia Eva.";
+        }
+        if (lower.includes("siapa fatia") || lower.includes("pacar lutip") || lower.includes("pasangan lutip")) {
+          return "Fatia Eva adalah pasangan/pacar Lutfi Ahmad (lutip), pencipta Lozix AI.";
+        }
         if (lower.includes("siapa kamu") || lower.includes("kamu siapa") || lower.includes("apa itu lozix")) {
-          return "Saya Lozix AI, asisten untuk bantu ngoding, bikin prototipe game, belajar topik teknis, dan eksplorasi ide proyek. Sambungkan API Key di Pengaturan untuk mode AI cloud penuh.";
+          return "Saya Lozix AI, asisten untuk bantu ngoding, bikin prototipe game, belajar topik teknis, dan eksplorasi ide proyek. Saya dibuat oleh Lutfi Ahmad (lutip). Sambungkan API Key di Pengaturan untuk mode AI cloud penuh.";
         }
         if (lower.includes("game") || lower.includes("canvas")) {
           return `Ini contoh kerangka Game 2D HTML5 Canvas dengan kontrol keyboard:
@@ -1287,6 +1382,7 @@ console.log(faktorial(5)); // 120
         for (const modelName of modelList) {
           try {
             let sysPrompt = config.systemPrompt || DEFAULT_PROMPT;
+            sysPrompt += "\n\n" + OWNER_CONTEXT;
             if (config.model === "doom") sysPrompt += DOOM_PROMPT;
             if (memories.length) {
               sysPrompt += "\n\nMemori tentang pengguna:\n" + memories.map(m => "- " + m).join("\n");
@@ -1360,19 +1456,53 @@ console.log(faktorial(5)); // 120
         }
       }
 
+      function startFreshSessionView() {
+        createSession();
+        renderSessionList();
+        renderChatFromSession();
+      }
+
+      function handleAppResume() {
+        const lastExitAt = Number(safeStore.get(APP_EXIT_KEY) || 0);
+        if (lastExitAt) {
+          const awayFor = Date.now() - lastExitAt;
+          if (awayFor > RESUME_GRACE_MS || awayFor < 0) {
+            startFreshSessionView();
+          } else {
+            getCurrentSession();
+            renderSessionList();
+            renderChatFromSession();
+          }
+          safeStore.set(APP_EXIT_KEY, "");
+          playHacker("enter", 1250);
+        }
+      }
+
+      function markAppExit() {
+        // Ditulis ke localStorage agar waktu jeda tetap diketahui setelah app ditutup paksa.
+        saveSessions();
+        safeStore.set(APP_EXIT_KEY, String(Date.now()));
+      }
+
       document.addEventListener("DOMContentLoaded", function () {
         applyTheme(config.theme);
         updateStatusBadge();
         updateInstallButtonVisibility();
 
-        if (!sessions.length) createSession();
-        getCurrentSession();
+        const lastExitAt = Number(safeStore.get(APP_EXIT_KEY) || 0);
+        const canResume = lastExitAt > 0 && Date.now() >= lastExitAt && Date.now() - lastExitAt <= RESUME_GRACE_MS;
+        if (canResume && sessions.length) {
+          getCurrentSession();
+        } else {
+          createSession();
+        }
+        safeStore.set(APP_EXIT_KEY, "");
         renderSessionList();
         renderMemories();
         renderChatFromSession();
 
-        // Entrance hacker animation
-        playHacker(1800);
+        // Animasi intro dijalankan di layar app, bukan hanya sebagai dekorasi browser.
+        playHacker("enter", 1550);
 
         const userInput = document.getElementById("user-input");
         userInput.focus();
@@ -1465,9 +1595,20 @@ console.log(faktorial(5)); // 120
           }
         });
 
-        // Exit hacker animation (best effort)
-        window.addEventListener("beforeunload", function () { playHacker(800); });
-        window.addEventListener("pagehide", function () { playHacker(800); });
+        // Simpan penanda waktu saat app ditinggalkan. Kembali <= 60 detik: lanjutkan;
+        // lebih dari 60 detik: buat chat baru. Riwayat lama tetap ada di sidebar.
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden") {
+            markAppExit();
+            playHacker("exit", 420);
+          } else {
+            handleAppResume();
+          }
+        });
+        window.addEventListener("pagehide", markAppExit);
+        window.addEventListener("pageshow", function (event) {
+          if (event.persisted) handleAppResume();
+        });
       });
 
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

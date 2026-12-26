@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lozix-ai-v4';
+const CACHE_NAME = 'lozix-ai-v5';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon.svg', './icon.ico',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
